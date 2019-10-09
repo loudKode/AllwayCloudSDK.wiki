@@ -1,17 +1,18 @@
-Welcome to the AllwayCloudSDK wiki!
+## AllwayCloudSDK ##
 
 `Download:`[https://github.com/loudKode/AllwayCloudSDK/releases](https://github.com/loudKode/AllwayCloudSDK/releases)<br>
 `NuGet:`
 [![NuGet](https://img.shields.io/nuget/v/DeQmaTech.AllwayCloudSDK.svg?style=flat-square&logo=nuget)](https://www.nuget.org/packages/DeQmaTech.AllwayCloudSDK)<br>
 
+
 **Features**
-* Assemblies for .NET 4.5.2 and .NET Standard 2.0
+
+* Assemblies for .NET 4.5.2 and .NET Standard 2.0 and .NET Core 2.1
 * Just one external reference (Newtonsoft.Json)
 * Easy installation using NuGet
 * Upload/Download tracking support
 * Proxy Support
 * Upload/Download cancellation support
-
 
 # Functions:
 * UserInfo
@@ -33,15 +34,19 @@ Welcome to the AllwayCloudSDK wiki!
 ```vb.net
 Dim tkn = Await AllwayCloudSDK.GetToken.GET_LoginUser("USER", "PASS")
 ```
+
 **set client**
 ```vb.net
 Dim clnt As AllwayCloudSDK.IClient = New AllwayCloudSDK.AClient(tkn.SID, tkn.UID, tkn.PROFILE.AccessKey)
 ```
+
 **set client with proxy**
 ```vb.net
 Dim roxy = New AllwayCloudSDK.ProxyConfig With {.ProxyIP = "172.0.0.0", .ProxyPort = 80, .ProxyUsername = "myname", .ProxyPassword = "myPass", .SetProxy = true}
-Dim clnt As AllwayCloudSDK.IClient = New AllwayCloudSDK.AClient(tkn.SID, tkn.UID, tkn.PROFILE.AccessKey,roxy)
+Dim conSett As New AllwayCloudSDK.ConnectionSettings With {.CloseConnection = True, .TimeOut = TimeSpan.FromMinutes(60), .Proxy = roxy}
+Dim clnt As AllwayCloudSDK.IClient = New AllwayCloudSDK.AClient(tkn.SID, tkn.UID, tkn.PROFILE.AccessKey,conSett)
 ```
+
 **list files/folders**
 ```vb.net
 Dim RSLT = Await clnt.List("tste/here")
@@ -49,10 +54,12 @@ For Each itm In RSLT.FilesFoldersList
      DataGridView1.Rows.Add(itm.name, itm.Path, itm.Ext, itm.Type,(itm.size))
 Next
 ```
+
 **create new dir**
 ```vb.net
 Dim RSLT = Await clnt.CreateNewFolder("/tste/002", "gogo")
 ```
+
 **upload local file with progress tracking**
 ```vb.net
 Dim UploadCancellationToken As New Threading.CancellationTokenSource()
