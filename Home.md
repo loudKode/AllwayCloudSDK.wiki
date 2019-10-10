@@ -32,41 +32,71 @@
 # Example:
 **get token**
 ```vb.net
-Dim tkn = Await AllwayCloudSDK.GetToken.GET_LoginUser("USER", "PASS")
-```
 
-**set client**
-```vb.net
-Dim clnt As AllwayCloudSDK.IClient = New AllwayCloudSDK.AClient(tkn.SID, tkn.UID, tkn.PROFILE.AccessKey)
+    Async Sub GetToken()
+        Dim tkn = Await AllwayCloudSDK.GetToken.Login("user", "pass")
+        DataGridView1.Rows.Add(tkn.PROFILE.DisplayName, tkn.PROFILE.TotalStorage, tkn.PROFILE.UsedStorage, tkn.SID, tkn.UID)
+    End Sub
 ```
-
-**set client with proxy**
 ```vb.net
-Dim roxy = New AllwayCloudSDK.ProxyConfig With {.ProxyIP = "172.0.0.0", .ProxyPort = 80, .ProxyUsername = "myname", .ProxyPassword = "myPass", .SetProxy = true}
-Dim conSett As New AllwayCloudSDK.ConnectionSettings With {.CloseConnection = True, .TimeOut = TimeSpan.FromMinutes(60), .Proxy = roxy}
-Dim clnt As AllwayCloudSDK.IClient = New AllwayCloudSDK.AClient(tkn.SID, tkn.UID, tkn.PROFILE.AccessKey,conSett)
+    Sub SetClient()
+        Dim MyClient As AllwayCloudSDK.IClient = New AllwayCloudSDK.AClient("tkn.SID", "tkn.UID", "access token")
+    End Sub
 ```
-
-**list files/folders**
 ```vb.net
-Dim RSLT = Await clnt.List("tste/here")
-For Each itm In RSLT.FilesFoldersList
-     DataGridView1.Rows.Add(itm.name, itm.Path, itm.Ext, itm.Type,(itm.size))
-Next
+    Sub SetClientWithOptions()
+        Dim Optians As New AllwayCloudSDK.ConnectionSettings With {.CloseConnection = True, .TimeOut = TimeSpan.FromMinutes(30), .Proxy = New AllwayCloudSDK.ProxyConfig With {.ProxyIP = "172.0.0.0", .ProxyPort = 80, .ProxyUsername = "myname", .ProxyPassword = "myPass", .SetProxy = True}}
+        Dim MyClient As AllwayCloudSDK.IClient = New AllwayCloudSDK.AClient("tkn.SID", "tkn.UID", "access token", Optians)
+    End Sub
 ```
-
-**create new dir**
 ```vb.net
-Dim RSLT = Await clnt.CreateNewFolder("/tste/002", "gogo")
+    Async Sub ListMyFilesAndFolders()
+        Dim result = Await MyClient.List("path", SortByEnum.dir)
+        For Each vid In result.FilesList
+            DataGridView1.Rows.Add(vid.name, vid.Path, vid.size, vid.ModifiedDate)
+        Next
+        For Each vid In result.FoldersList
+            DataGridView1.Rows.Add(vid.name, vid.Path, vid.size, vid.ModifiedDate)
+        Next
+    End Sub
 ```
-
-**upload local file with progress tracking**
 ```vb.net
-Dim UploadCancellationToken As New Threading.CancellationTokenSource()
-Dim prog_ReportCls As New Progress(Of BackBlazeSDK.ReportStatus)(Sub(ReportClass As BackBlazeSDK.ReportStatus)
-                   Label1.Text = String.Format("{0}/{1}",(ReportClass.BytesTransferred),(ReportClass.TotalBytes))
-                   ProgressBar1.Value = CInt(ReportClass.ProgressPercentage)
-                   Label2.Text = If(CStr(ReportClass.TextStatus)
-                   End Sub)
-Await clnt.Upload("C:\myimage.Jpg", SentType.FilePath, "myimage.Jpg", "testFolder/newdir", prog_ReportCls, UploadCancellationToken.Token)
+    Async Sub DeleteFileOrFolder()
+        Dim result = Await MyClient.DeleteFile("file path")
+        Dim resultD = Await MyClient.DeleteFolder("folder path")
+    End Sub
+```
+```vb.net
+    Async Sub CreateNewFolder()
+        Dim result = Await MyClient.CreateNewFolder("parent folder path", "new folder name")
+    End Sub
+```
+```vb.net
+    Async Sub RenameFile()
+        Dim result = Await MyClient.RenameFile("file path", "new file name")
+        Dim resultD = Await MyClient.RenameFolder("folder path", "new folder name")
+    End Sub
+```
+```vb.net
+    Async Sub Upload_Local_WithProgressTracking()
+        Dim UploadCancellationToken As New Threading.CancellationTokenSource()
+        Dim _ReportCls As New Progress(Of AllwayCloudSDK.ReportStatus)(Sub(ReportClass As AllwayCloudSDK.ReportStatus)
+                                                                           Label1.Text = String.Format("{0}/{1}", (ReportClass.BytesTransferred), (ReportClass.TotalBytes))
+                                                                           ProgressBar1.Value = CInt(ReportClass.ProgressPercentage)
+                                                                           Label2.Text = CStr(ReportClass.TextStatus)
+                                                                       End Sub)
+        Await MyClient.Upload("J:\DB\myvideo.mp4", SentType.FilePath, "myvideo.mp4", "tste/here", _ReportCls, UploadCancellationToken.Token)
+    End Sub
+```
+```vb.net
+    Async Sub Download_File_WithProgressTracking()
+        Dim DownloadCancellationToken As New Threading.CancellationTokenSource()
+        Dim _ReportCls As New Progress(Of AllwayCloudSDK.ReportStatus)(Sub(ReportClass As AllwayCloudSDK.ReportStatus)
+                                                                           Label1.Text = String.Format("{0}/{1}", (ReportClass.BytesTransferred), (ReportClass.TotalBytes))
+                                                                           ProgressBar1.Value = CInt(ReportClass.ProgressPercentage)
+                                                                           Label2.Text = CStr(ReportClass.TextStatus)
+                                                                       End Sub)
+        Dim FUrl = Await MyClient.GetDownloadUrl("file path")
+        Await MyClient.DownloadFile(FUrl.DOWNLOAD_LINK, "J:\DB\", "myvideo.mp4", _ReportCls, DownloadCancellationToken.Token)
+    End Sub
 ```
